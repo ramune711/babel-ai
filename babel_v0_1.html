@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<title>BABEL | Personal AI</title>
+<style>
+:root{--cyan:#54eaff;--blue:#168dff;--bg:#050b18;--panel:rgba(8,24,48,.78);--muted:#8ba9c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 18%,#102d55 0,#071326 38%,#030711 78%);color:#eaf8ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:20px 15px 28px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b5377;padding:10px 2px 16px}
+.brand{letter-spacing:.28em;font-size:22px;font-weight:800;color:var(--cyan);text-shadow:0 0 18px #168dff}.status{font-size:11px;color:#76ffc7;letter-spacing:.12em}.status:before{content:"";display:inline-block;width:7px;height:7px;background:#62ffbd;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #62ffbd}
+.clock{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 8px;letter-spacing:.12em}
+.core{height:210px;display:grid;place-items:center;position:relative}.ring{width:164px;height:164px;border:1px solid #38cfff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 24px #087bc966,inset 0 0 25px #087bc933;position:relative}
+.ring:before,.ring:after{content:"";position:absolute;border:1px dashed #2d9dce;border-radius:50%;inset:12px;animation:spin 24s linear infinite}.ring:after{inset:-10px;border-color:#17659b;animation-direction:reverse;animation-duration:32s}
+.coreword{font-size:12px;letter-spacing:.25em;color:var(--cyan);text-shadow:0 0 12px var(--blue)}.coreword small{display:block;text-align:center;color:#86aaca;font-size:9px;margin-top:8px;letter-spacing:.16em}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{background:var(--panel);border:1px solid #1b5c83;border-radius:14px;box-shadow:0 0 22px #0066aa22;padding:14px;margin-top:12px}
+.panelhead{font-size:11px;letter-spacing:.18em;color:var(--cyan);margin-bottom:12px}
+#messages{height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}.bot{align-self:flex-start;background:#0c2945;border:1px solid #1b6085}.user{align-self:flex-end;background:#073d62;border:1px solid #168dff}
+.controls{display:flex;gap:8px;margin-top:12px}.controls input{min-width:0;flex:1;background:#030b18;border:1px solid #23658d;border-radius:10px;padding:13px;color:white;font-size:16px;outline:none}.btn{border:1px solid #2b9ed0;background:#082b49;color:var(--cyan);border-radius:10px;padding:0 14px;font-size:14px}.btn:active{background:#12527a}.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.footer{text-align:center;color:#557b9e;font-size:10px;letter-spacing:.12em;margin-top:18px}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><div class="brand">BABEL</div><div class="status">SYSTEM ONLINE</div></header>
+<div class="clock" id="clock">INITIALIZING...</div>
+<section class="core"><div class="ring"><div class="coreword">B.A.B.E.L<small>PERSONAL ASSISTANT</small></div></div></section>
+<section class="panel"><div class="panelhead">COMMUNICATION / 対話</div>
+<div id="messages" aria-live="polite"><div class="msg bot">こんにちは。BABELの初期システムを起動しました。まだ外部AIには接続されていませんが、メッセージの保存と音声読み上げを試せます。</div></div>
+<div class="controls"><input id="input" placeholder="BABELにメッセージ..." autocomplete="off"><button class="btn" id="send">送信</button></div>
+<div class="controls"><button class="btn" id="mic">🎙 音声入力</button><button class="btn" id="speak">🔊 読み上げ ON/OFF</button><button class="btn" id="clear">履歴消去</button></div>
+<div class="hint" id="hint">音声入力はChromeなど対応ブラウザで利用できます。マイク使用の許可が必要です。現在はデモ版です。</div>
+</section><div class="footer">BABEL // PERSONAL HUD // VERSION 0.1</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), box=$('messages');let speechOn=true;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;save()}
+function save(){localStorage.setItem('babel-history',box.innerHTML)}
+function restore(){const h=localStorage.getItem('babel-history');if(h)box.innerHTML=h}
+function send(){const v=$('input').value.trim();if(!v)return;$('input').value='';add(v,'user');const reply='メッセージを受け取りました。現在のBABELは初期デモ版です。次の段階でAIの頭脳を接続します。';add(reply,'bot');if(speechOn&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(reply))}}
+$('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('speak').onclick=()=>{speechOn=!speechOn;$('hint').textContent='音声読み上げ：'+(speechOn?'ON':'OFF')};
+$('clear').onclick=()=>{if(confirm('会話履歴を消去しますか？')){box.innerHTML='';localStorage.removeItem('babel-history');add('履歴を消去しました。','bot')}};
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('hint').textContent='このブラウザでは音声入力に対応していません。Chromeでお試しください。';return}const r=new SR();r.lang='ja-JP';r.onresult=e=>{$('input').value=e.results[0][0].transcript};r.onerror=()=>{$('hint').textContent='音声入力に失敗しました。マイクの許可と通信環境を確認してください。'};r.start();$('hint').textContent='聞き取り中です...'};
+function tick(){$('clock').textContent=new Date().toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}setInterval(tick,1000);tick();restore();
+</script></body></html>
