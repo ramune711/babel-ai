@@ -39,7 +39,60 @@ const $=id=>document.getElementById(id), box=$('messages');let speechOn=true;
 function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;save()}
 function save(){localStorage.setItem('babel-history',box.innerHTML)}
 function restore(){const h=localStorage.getItem('babel-history');if(h)box.innerHTML=h}
-function send(){const v=$('input').value.trim();if(!v)return;$('input').value='';add(v,'user');const reply='メッセージを受け取りました。現在のBABELは初期デモ版です。次の段階でAIの頭脳を接続します。';add(reply,'bot');if(speechOn&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(reply))}}
+
+async function send(){
+  const v = $('input').value.trim();
+  if(!v) return;
+
+  $('input').value = '';
+  add(v,'user');
+
+  const reply = 'BABELが考えています...';
+  add(reply,'bot');
+
+  try {
+    const response = await fetch(
+      'https://proud-cloud-09b0.natsunatsu20050711-15e.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: v })
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'AIとの通信に失敗しました');
+    }
+
+    const answer = data.reply || '回答を取得できませんでした。';
+
+    // 最後の仮メッセージをAIの回答に置き換える
+    const messages = document.querySelectorAll('.msg.bot');
+    const lastMessage = messages[messages.length - 1];
+
+    if(lastMessage){
+      lastMessage.textContent = answer;
+    }
+
+    if(speechOn && 'speechSynthesis' in window){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+    }
+
+  } catch(error) {
+    const messages = document.querySelectorAll('.msg.bot');
+    const lastMessage = messages[messages.length - 1];
+
+    if(lastMessage){
+      lastMessage.textContent = '通信エラー：' + error.message;
+    }
+  }
+}
+
 $('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 $('speak').onclick=()=>{speechOn=!speechOn;$('hint').textContent='音声読み上げ：'+(speechOn?'ON':'OFF')};
 $('clear').onclick=()=>{if(confirm('会話履歴を消去しますか？')){box.innerHTML='';localStorage.removeItem('babel-history');add('履歴を消去しました。','bot')}};
