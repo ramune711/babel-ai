@@ -65,7 +65,10 @@ async function send(){
     const data = await response.json();
 
     if(!response.ok){
-      throw new Error(data.error || 'AIとの通信に失敗しました');
+  throw new Error(
+    'HTTP ' + response.status + ': ' +
+    JSON.stringify(data.details || data)
+  );
     }
 
     const answer = data.reply || '回答を取得できませんでした。';
